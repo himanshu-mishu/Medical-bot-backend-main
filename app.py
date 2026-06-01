@@ -44,30 +44,40 @@ load_dotenv()
 
 app = Flask(__name__)
 
-print(os.getenv("GROQ_API_KEY"))
+# print(os.getenv("GROQ_API_KEY"))
 # =========================
 # CORS configuration
 # =========================
 # CORS: allow frontend origins (local + Vercel). Add more via env ALLOWED_ORIGINS (comma-separated).
 _origins = [
-    "http://localhost:5173/*",
-    "http://127.0.0.1:5173",
-    "https://medical-bot-frontend-alpha.vercel.app",
+    "https://medical-chatbot-frontend-8xc4.vercel.app"
 ]
+
 _env_origins = os.getenv("ALLOWED_ORIGINS", "").strip()
 if _env_origins:
     _origins = [o.strip() for o in _env_origins.split(",") if o.strip()] or _origins
 
-CORS(app, resources={
-    r"/*": {
-        "origins": _origins,
-        "methods": ["GET", "POST", "OPTIONS"],
-        "allow_headers": ["Content-Type", "Authorization"],
-        "expose_headers": [],
-        "supports_credentials": False,
-    }
-})
+# CORS(app, resources={
+#     r"/*": {
+#         "origins": _origins,
+#         "methods": ["GET", "POST", "OPTIONS"],
+#         "allow_headers": ["Content-Type", "Authorization"],
+#         "expose_headers": [],
+#         "supports_credentials": False,
+#     }
+# })
 
+CORS(
+    app,
+    resources={
+        r"/*": {
+            "origins": _origins,
+            "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+            "allow_headers": ["Content-Type", "Authorization"],
+            "supports_credentials": False,
+        }
+    }
+)
 
 
 # =========================
