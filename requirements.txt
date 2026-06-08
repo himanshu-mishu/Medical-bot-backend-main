@@ -12,3 +12,4 @@ flask_pymongo
 flask_jwt_extended
 bcrypt
 psutil
+google-auth>=2.0.0
