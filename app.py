@@ -30,8 +30,8 @@ from flask_jwt_extended import (
 )
 import bcrypt
 import psutil
-# from google.oauth2 import id_token
-# from google.auth.transport import requests as grequests
+from google.oauth2 import id_token
+from google.auth.transport import requests as grequests
 from dotenv import load_dotenv
 
 
@@ -50,6 +50,7 @@ app = Flask(__name__)
 # =========================
 # CORS: allow frontend origins (local + Vercel). Add more via env ALLOWED_ORIGINS (comma-separated).
 _origins = [
+    "http://localhost:5173",
     "https://medical-chatbot-frontend-8xc4.vercel.app"
 ]
 
@@ -165,6 +166,40 @@ def login():
         "message": "Login successful",
         "access_token": access_token
     }), 200
+
+@app.route("/google-login", methods=["POST"])
+def google_login():
+    try:
+        data = request.get_json()
+
+        email = data.get("email")
+        name = data.get("name")
+
+        if not email:
+            return jsonify({"message": "Email required"}), 400
+
+        user = users_collection.find_one({"email": email})
+
+        if not user:
+            users_collection.insert_one({
+                "name": name,
+                "email": email,
+                "provider": "google",
+                "Sessions": []
+            })
+
+        access_token = create_access_token(identity=email)
+
+        return jsonify({
+            "message": "Google login successful",
+            "access_token": access_token
+        }), 200
+
+    except Exception as e:
+        print("Google Login Error:", str(e))
+        return jsonify({
+            "message": "Google login failed"
+        }), 500
 
 @app.route("/me", methods=["GET"])
 @jwt_required()
